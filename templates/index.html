@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI ATS Resume Evaluator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>🚀 AI ATS Resume Evaluator</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        <label>Upload Resume (PDF)</label>
+        <input type="file" name="resume_pdf" accept="application/pdf" required>
+
+        <label>Job Description</label>
+        <textarea name="jd" placeholder="Paste job description here..." required>{{ jd or '' }}</textarea>
+
+        <button type="submit">Evaluate Resume</button>
+    </form>
+
+    {% if score is defined %}
+        <div class="result">
+            <h2>ATS Score: {{ score }}%</h2>
+
+            <h3>Matched Skills</h3>
+            <p>{{ matched }}</p>
+
+            <h3>Missing Skills</h3>
+            <p>{{ missing }}</p>
+
+            <h3>AI Suggestions</h3>
+            <ul>
+                {% for tip in tips %}
+                    <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+
+            <h3>Spelling / Mistakes</h3>
+            <ul>
+                {% for m in mistakes %}
+                    <li>{{ m }}</li>
+                {% endfor %}
+            </ul>
+
+            <h3>Score Graph</h3>
+            <img src="{{ graph }}" alt="Score Graph">
+
+            <h3>Full Resume Preview</h3>
+            <iframe src="{{ pdf_preview }}"></iframe>
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+{% extends "base.html" %}
+
+{% block title %}Smart ATS Pro - Home{% endblock %}
+
+{% block head %}
+<style>
+.hero { text-align: center; padding: 6rem 2rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border-radius: 20px; margin: 2rem 0; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem; font-weight: 700; }
+.hero p { font-size: 1.3rem; max-width: 600px; margin: 0 auto 2rem; opacity: 0.95; }
+.cta-button { background: white; color: #10b981; padding: 1rem 2.5rem; font-size: 1.2rem; font-weight: 600; border-radius: 50px; text-decoration: none; transition: all 0.3s; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+.cta-button:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; padding: 4rem 0; }
+.feature-card { text-align: center; }
+.feature-icon { font-size: 4rem; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background: #f4f7f6; color: #333; }
+        header { background: white; padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .logo { font-size: 24px; font-weight: bold; color: #4CAF50; }
+        .nav-links a { text-decoration: none; color: #555; margin-left: 20px; font-weight: 500; }
+        
+        .hero { text-align: center; padding: 100px 20px; background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); color: white; }
+        .hero h1 { font-size: 48px; margin-bottom: 20px; }
+        .hero p { font-size: 18px; max-width: 600px; margin: 0 auto 40px; opacity: 0.9; }
+        .cta-button { background: white; color: #4CAF50; padding: 15px 40px; font-size: 18px; font-weight: bold; border-radius: 30px; text-decoration: none; transition: transform 0.2s; display: inline-block; }
+        .cta-button:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        .features { display: flex; justify-content: center; gap: 40px; padding: 80px 20px; }
+        .feature-card { background: white; padding: 30px; border-radius: 10px; width: 300px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .feature-icon { font-size: 40px; margin-bottom: 20px; color: #4CAF50; }
+
+        footer { text-align: center; padding: 20px; background: #333; color: #aaa; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+
+
+{% block content %}
+<div class="hero">
+    <h1>Master ATS with AI Precision</h1>
+    <p>Advanced AI analyzes your resume against any job description. Get instant ATS scores, keyword gaps, and actionable improvements to land your dream job.</p>
+    <a href="{{ url_for('evaluate') }}" class="cta-button">Start Free ATS Scan</a>
+</div>
+
+<div class="features container">
+    <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>AI-Powered ATS Score</h3>
+        <p>Precise 0-100 score based on TF-IDF matching, keyword alignment, and ATS best practices.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Keyword Optimization</h3>
+        <p>Identifies exact missing skills from the JD. Never miss a keyword again.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>Pro AI Coach</h3>
+        <p>Advanced GPT analysis of formatting, content, and ATS compatibility with specific fixes.</p>
+    </div>
+</div>
+{% endblock %}
+
+
+
+</body>
+</html>

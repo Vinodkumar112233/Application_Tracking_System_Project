@@ -1,0 +1,10 @@
+flask
+openai
+matplotlib
+PyPDF2
+textblob
+nltk
+pdfplumber
+spacy
+python-docx
+scikit-learn

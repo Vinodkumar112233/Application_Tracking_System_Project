@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+{% extends "base.html" %}
+
+{% block title %}ATS Resume Analyzer - Smart ATS Pro{% endblock %}
+
+{% block head %}
+<style>
+.evaluator-container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+.score-circle { display: flex; flex-direction: column; align-items: center; }
+.score-display { font-size: 3rem; font-weight: 700; background: linear-gradient(135deg, #10b981, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 1rem 0; }
+.skill-badge { background: #10b981; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; margin: 0.25rem; display: inline-block; }
+.missing-badge { background: #f59e0b; }
+.ai-section .accordion { background: #f8fafc; }
+.ai-section .card { border-left-color: #3b82f6 !important; }
+.regenerate-btn { background: #3b82f6; margin-top: 1rem; }
+.form-section { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="evaluator-container">
+    {% if error %}
+    <div class="error card error">{{ error }}</div>
+    {% endif %}
+
+    <div class="form-section">
+        <form method="POST" enctype="multipart/form-data" id="eval-form">
+            <div class="form-group">
+                <label for="jd">Job Description (JD):</label>
+                <textarea id="jd" name="jd" placeholder="Paste the full job description here..." required>{{ jd or '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="resume_pdf">Upload Resume (PDF only):</label>
+                <input id="resume_pdf" type="file" name="resume_pdf" accept=".pdf" required>
+            </div>
+            <button type="submit" class="btn">🔍 Analyze Resume</button>
+        </form>
+    </div>
+
+    {% if score is defined %}
+    <div class="results">
+        <h2>📈 Complete ATS Analysis</h2>
+        
+        <!-- Candidate Info -->
+        {% if contact_info %}
+        <div class="card info">
+            <h3>👤 Extracted Candidate Info</h3>
+            <p><strong>{{ contact_info.name or 'N/A' }}</strong></p>
+            {% if contact_info.email %}<p>📧 {{ contact_info.email }}</p>{% endif %}
+            {% if contact_info.phone %}<p>📞 {{ contact_info.phone }}</p>{% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Prominent ATS Score Section - Completely Separate -->
+        <div style="margin: 4rem 0; padding: 4rem 2rem; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-radius: 24px; text-align: center; box-shadow: 0 20px 40px rgba(16,185,129,0.15);">
+            <h1 style="font-size: 2.5rem; color: #059669; margin-bottom: 2rem; font-weight: 800;">📊 YOUR ATS SCORE</h1>
+            <img src="{{ graph }}" alt="ATS Score" style="width: 280px; height: 280px; margin-bottom: 2rem;">
+            <div style="font-size: 5rem; font-weight: 900; background: linear-gradient(135deg, #10b981, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 1rem 0; letter-spacing: -2px;">{{ score }}</div>
+            <div style="font-size: 1.5rem; color: #374151; font-weight: 600; margin-bottom: 1rem;">out of 100</div>
+            <p style="font-size: 1.4rem; max-width: 500px; margin: 0 auto; line-height: 1.6;">{% if score >= 80 %}🎉 Excellent match! Ready for ATS.{% elif score >= 60 %}✅ Good alignment - minor tweaks needed.{% elif score >= 40 %}⚠️ Needs improvement{% else %}🔧 Major revisions recommended{% endif %}</p>
+        </div>
+
+        <!-- Enhanced Skills Analysis - Professional Display -->
+        <div class="skills-analysis" style="margin-top: 3rem;">
+            <div style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+                <div style="flex: 1;">
+                    <h3 style="text-align: center; color: #059669; margin-bottom: 1rem;">✅ Matched Skills<br><small style="color: #6b7280;">{{ matched|length }} keywords found</small></h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+                        {% for skill in matched[:15] %}
+                            <span class="skill-badge" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 2px 4px rgba(16,185,129,0.3);">{{ skill }}</span>
+                        {% endfor %}
+                        {% if matched|length > 15 %}
+                            <span class="skill-badge" style="background: #6b7280;">+{{ matched|length - 15 }} more</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div style="flex: 1;">
+                    <h3 style="text-align: center; color: #d97706; margin-bottom: 1rem;">⚠️ Missing Keywords<br><small style="color: #6b7280;">Add these to boost score</small></h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+                        {% for skill in missing[:15] %}
+                            <span class="skill-badge missing-badge" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 2px 4px rgba(245,158,11,0.3); font-weight: 600;">{{ skill }}</span>
+                        {% endfor %}
+                        {% if missing|length > 15 %}
+                            <span class="skill-badge" style="background: #6b7280; font-weight: 600;">+{{ missing|length - 15 }} priority</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% if matched %}
+                <div style="text-align: center; margin-top: 1rem; padding: 1rem; background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-radius: 12px; border-left: 5px solid #10b981;">
+                    <strong>💡 Pro Tip:</strong> Score can increase {{ (missing|length * 3)|int }}+ points by adding top {% if missing|length > 5 %}5{% else %}{{ missing|length }}{% endif %} missing keywords to your Skills/Experience sections.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pro AI Coach - AJAX -->
+        <div class="ai-section card info" style="margin-top: 2rem;" 
+             data-resume-text="{{ resume_text[:4000] if resume_text is defined else '' }}"
+             data-jd="{{ jd }}"
+             data-score="{{ score if score is defined else 0 }}"
+             data-missing-skills="{{ missing_skills | tojson if missing_skills is defined else '[]' }}">
+            <h3 style="margin: 0 0 1rem 0; display: flex; justify-content: space-between; align-items: center;">
+                🧠 Pro AI Coach 
+
+            </h3>
+            <div id="ai-tips">
+                {% if tips %}
+                    {% for tip in tips %}
+                        <div style="padding: 1rem; border-left: 4px solid #10b981; background: #f0fdf4; margin: 1rem 0; padding-left: 1rem; border-radius: 0 8px 8px 0;">
+                            {{ tip }}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p><strong>💡 Upload resume + JD above to get personalized suggestions!</strong></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Enhanced interactions
+document.getElementById('eval-form').addEventListener('submit', function() {
+    const btn = this.querySelector('button');
+    btn.innerHTML = '<span class="loading"></span> AI Analyzing...';
+    btn.classList.add('btn-loading');
+});
+</script>
+{% endblock %}
